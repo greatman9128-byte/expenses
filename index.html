@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jahid & Manik — Expense Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #fdf6ee;
+  --bg2:        #fef9f3;
+  --surface:    #ffffff;
+  --surface2:   #fdf0e0;
+  --border:     #e8d8c4;
+  --border2:    #d4bfa0;
+  --jahid:      #d4420a;
+  --jahid-bg:   #fff1ec;
+  --jahid-mid:  #ffd5c5;
+  --manik:      #0a7a3e;
+  --manik-bg:   #edfaf3;
+  --manik-mid:  #b8f0d3;
+  --split:      #6d28d9;
+  --split-bg:   #f3eeff;
+  --split-mid:  #ddd0fa;
+  --warn:       #c47f00;
+  --warn-bg:    #fff8e6;
+  --text:       #2d1f0e;
+  --text2:      #5c4022;
+  --muted:      #9b7a56;
+  --card-r:     16px;
+  --font:       'Nunito', sans-serif;
+  --mono:       'JetBrains Mono', monospace;
+  --shadow:     0 2px 12px rgba(160,100,40,.10);
+  --shadow-md:  0 6px 24px rgba(160,100,40,.14);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.5;
+}
+body::before {
+  content:''; display:block; width:100%; height:5px;
+  background: linear-gradient(90deg, var(--jahid), var(--split), var(--manik));
+}
+.app { max-width: 1000px; margin: 0 auto; padding: 28px 18px 70px; }
+
+/* HEADER */
+.header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:30px; flex-wrap:wrap; gap:14px;
+}
+.header-left h1 {
+  font-size: 28px; font-weight: 900; letter-spacing: -.5px;
+  background: linear-gradient(120deg, var(--jahid) 30%, var(--split) 60%, var(--manik) 90%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-left p { color: var(--muted); font-size: 14px; margin-top:3px; font-weight:600; }
+.header-actions { display:flex; gap:9px; flex-wrap:wrap; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 18px; border-radius:10px; font-family:var(--font);
+  font-size:15px; font-weight:700; cursor:pointer; border:none;
+  transition:all .18s; letter-spacing:.2px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--jahid), #e05a20);
+  color:#fff; box-shadow: 0 3px 10px rgba(212,66,10,.30);
+}
+.btn-primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+.btn-ghost {
+  background:var(--surface); color:var(--text2);
+  border:2px solid var(--border2); font-size:14px;
+}
+.btn-ghost:hover { border-color:var(--jahid); color:var(--jahid); }
+.btn-sm { padding:7px 14px; font-size:13px; }
+
+/* KPI CARDS */
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+@media(max-width:720px){ .kpis { grid-template-columns:repeat(2,1fr); } }
+.kpi {
+  background:var(--surface); border:2px solid var(--border);
+  border-radius:var(--card-r); padding:18px 16px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+  transition: transform .15s, box-shadow .15s;
+}
+.kpi:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.kpi.jahid  { border-color:var(--jahid-mid);  background:var(--jahid-bg); }
+.kpi.manik  { border-color:var(--manik-mid);  background:var(--manik-bg); }
+.kpi.split  { border-color:var(--split-mid);  background:var(--split-bg); }
+.kpi.entries{ border-color:#fde8a0;           background:var(--warn-bg);  }
+.kpi-icon  { font-size:22px; margin-bottom:8px; }
+.kpi-label {
+  font-size:12px; font-weight:800; text-transform:uppercase;
+  letter-spacing:.9px; margin-bottom:6px;
+}
+.kpi.jahid   .kpi-label { color:var(--jahid); }
+.kpi.manik   .kpi-label { color:var(--manik); }
+.kpi.split   .kpi-label { color:var(--split); }
+.kpi.entries .kpi-label { color:var(--warn);  }
+.kpi-val {
+  font-size:26px; font-weight:900; font-family:var(--mono);
+  letter-spacing:-1px; line-height:1;
+}
+.kpi.jahid   .kpi-val { color:var(--jahid); }
+.kpi.manik   .kpi-val { color:var(--manik); }
+.kpi.split   .kpi-val { color:var(--split); }
+.kpi.entries .kpi-val { color:var(--warn);  }
+.kpi-sub { font-size:12px; color:var(--muted); margin-top:5px; font-weight:600; }
+
+/* TABS */
+.tabs {
+  display:flex; gap:5px;
+  background:var(--surface); border-radius:12px;
+  padding:5px; border:2px solid var(--border);
+  width:fit-content; box-shadow:var(--shadow);
+}
+.tab {
+  padding:8px 20px; border-radius:9px; font-size:15px;
+  font-weight:700; cursor:pointer; color:var(--muted); transition:all .18s;
+}
+.tab.active {
+  background: linear-gradient(135deg, var(--jahid), #e05a20);
+  color:#fff; box-shadow:0 2px 8px rgba(212,66,10,.25);
+}
+
+/* SECTION */
+.section {
+  background:var(--surface); border:2px solid var(--border);
+  border-radius:var(--card-r); margin-bottom:22px;
+  overflow:hidden; box-shadow:var(--shadow);
+}
+.section-head {
+  padding:15px 20px; border-bottom:2px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface2);
+}
+.section-head h3 { font-size:16px; font-weight:800; color:var(--text); }
+
+/* TABLE */
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+thead th {
+  padding:11px 16px; font-size:12px; font-weight:800;
+  text-transform:uppercase; letter-spacing:.7px; color:var(--muted);
+  background:var(--surface2); border-bottom:2px solid var(--border);
+  text-align:right;
+}
+thead th:first-child { text-align:left; }
+tbody tr { border-bottom:1px solid var(--border); transition:background .12s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:var(--surface2); }
+td { padding:11px 16px; text-align:right; font-size:15px; }
+td:first-child { text-align:left; font-weight:700; color:var(--text2); }
+.total-row td {
+  font-weight:900; background:var(--surface2);
+  border-top:2px solid var(--border2); font-family:var(--mono); font-size:16px;
+}
+.amt-jahid { color:var(--jahid); font-family:var(--mono); font-weight:700; }
+.amt-manik { color:var(--manik); font-family:var(--mono); font-weight:700; }
+.amt-both  { color:var(--split); font-family:var(--mono); font-weight:700; }
+.dash-val  { color:var(--border2); }
+
+/* ENTRIES */
+.entry {
+  display:grid; grid-template-columns:44px 1fr auto;
+  gap:12px; align-items:center; padding:14px 20px;
+  border-bottom:1px solid var(--border); transition:background .12s;
+}
+.entry:last-child { border-bottom:none; }
+.entry:hover { background:var(--surface2); }
+.entry-avatar {
+  width:40px; height:40px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:900; flex-shrink:0;
+}
+.entry-avatar.jahid { background:var(--jahid-mid); color:var(--jahid); }
+.entry-avatar.manik { background:var(--manik-mid); color:var(--manik); }
+.entry-avatar.split { background:var(--split-mid); color:var(--split); }
+.entry-info { min-width:0; }
+.entry-name {
+  font-weight:700; font-size:15px; color:var(--text);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.entry-meta { font-size:13px; color:var(--muted); margin-top:2px; font-weight:600; }
+.entry-tag {
+  display:inline-block; padding:2px 8px; border-radius:99px;
+  font-size:11px; font-weight:800; margin-left:6px;
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.entry-tag.jahid { background:var(--jahid-mid); color:var(--jahid); }
+.entry-tag.manik { background:var(--manik-mid); color:var(--manik); }
+.entry-tag.split { background:var(--split-mid); color:var(--split); }
+.entry-right { text-align:right; flex-shrink:0; }
+.entry-amt { font-family:var(--mono); font-weight:700; font-size:16px; }
+.entry-del {
+  font-size:12px; color:var(--muted); cursor:pointer;
+  margin-top:3px; display:inline-block; transition:color .15s; font-weight:700;
+}
+.entry-del:hover { color:#dc2626; }
+
+/* FILTER BAR */
+.filter-bar {
+  display:flex; gap:10px; padding:14px 20px;
+  border-bottom:2px solid var(--border); flex-wrap:wrap;
+  background:var(--surface2);
+}
+.filter-bar select, .filter-bar input {
+  padding:7px 12px; background:var(--surface); border:2px solid var(--border);
+  border-radius:9px; color:var(--text); font-family:var(--font);
+  font-size:14px; font-weight:600; transition:border .2s;
+}
+.filter-bar select:focus, .filter-bar input:focus {
+  outline:none; border-color:var(--jahid);
+}
+
+/* CATEGORY BARS */
+.cat-item { padding:14px 20px; border-bottom:1px solid var(--border); }
+.cat-item:last-child { border-bottom:none; }
+.cat-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.cat-name { font-size:15px; font-weight:700; color:var(--text); }
+.cat-amt  { font-family:var(--mono); font-size:15px; color:var(--split); font-weight:700; }
+.cat-sub  { display:flex; gap:12px; font-size:13px; margin-bottom:7px; font-weight:700; }
+.bar-bg   { height:7px; background:var(--border); border-radius:99px; overflow:hidden; }
+.bar-fill {
+  height:7px;
+  background:linear-gradient(90deg, var(--jahid), var(--split), var(--manik));
+  border-radius:99px; transition:width .5s ease;
+}
+
+/* YEAR SELECTOR */
+.year-sel { display:flex; align-items:center; gap:10px; }
+.year-sel button {
+  background:var(--surface); border:2px solid var(--border2);
+  color:var(--text2); width:32px; height:32px; border-radius:8px;
+  cursor:pointer; font-size:18px; display:flex; align-items:center;
+  justify-content:center; transition:all .15s; font-weight:700;
+}
+.year-sel button:hover { border-color:var(--jahid); color:var(--jahid); }
+.year-sel span { font-weight:900; font-size:18px; color:var(--text); min-width:44px; text-align:center; }
+
+/* EMPTY */
+.empty { padding:48px; text-align:center; color:var(--muted); font-size:16px; font-weight:700; }
+.empty-icon { font-size:40px; margin-bottom:10px; }
+
+/* MODAL */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(45,31,14,.45); z-index:100;
+  align-items:center; justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border:2px solid var(--border2);
+  border-radius:20px; padding:28px; width:92%; max-width:480px;
+  max-height:92vh; overflow-y:auto;
+  box-shadow:0 20px 60px rgba(100,50,10,.20);
+  animation:popIn .2s ease;
+}
+@keyframes popIn {
+  from { transform:scale(.95); opacity:0; }
+  to   { transform:scale(1);   opacity:1; }
+}
+.modal-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:22px;
+}
+.modal-header h3 { font-size:20px; font-weight:900; color:var(--text); }
+.modal-close {
+  cursor:pointer; color:var(--muted); font-size:24px;
+  line-height:1; transition:color .15s; font-weight:700;
+}
+.modal-close:hover { color:var(--jahid); }
+
+/* FORM */
+.field { margin-bottom:16px; }
+.field > label {
+  display:block; font-size:12px; font-weight:800; color:var(--muted);
+  text-transform:uppercase; letter-spacing:.7px; margin-bottom:7px;
+}
+.field input, .field select {
+  width:100%; padding:11px 14px; background:var(--bg2);
+  border:2px solid var(--border); border-radius:10px;
+  color:var(--text); font-family:var(--font); font-size:15px;
+  font-weight:600; transition:border .2s;
+}
+.field input:focus, .field select:focus {
+  outline:none; border-color:var(--jahid); background:var(--surface);
+}
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media(max-width:480px){ .form-grid { grid-template-columns:1fr; } }
+.form-grid .full { grid-column:1/-1; }
+
+/* PERSON TOGGLE */
+.person-toggle { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ptoggle {
+  padding:12px 8px; border-radius:11px; border:2px solid var(--border);
+  background:var(--bg2); cursor:pointer; text-align:center;
+  font-weight:800; font-size:15px; color:var(--muted); transition:all .18s;
+}
+.ptoggle:hover { border-color:var(--border2); color:var(--text2); }
+.ptoggle.jahid.sel { border-color:var(--jahid); background:var(--jahid-bg); color:var(--jahid); }
+.ptoggle.manik.sel { border-color:var(--manik); background:var(--manik-bg); color:var(--manik); }
+
+/* PAYMENT TYPE TOGGLE */
+.payment-toggle { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.pay-btn {
+  padding:12px 8px; border-radius:11px; border:2px solid var(--border);
+  background:var(--bg2); cursor:pointer; text-align:center;
+  font-weight:800; font-size:14px; color:var(--muted); transition:all .18s;
+  line-height:1.4;
+}
+.pay-btn:hover { border-color:var(--border2); color:var(--text2); }
+.pay-btn.sel-single { border-color:var(--jahid); background:var(--jahid-bg); color:var(--jahid); }
+.pay-btn.sel-split  { border-color:var(--split); background:var(--split-bg); color:var(--split); }
+
+/* SPLIT INFO */
+#splitInfo {
+  display:none; margin-top:10px; padding:12px 16px;
+  background:var(--split-bg); border:2px solid var(--split-mid);
+  border-radius:10px; font-size:14px; color:var(--split);
+  font-weight:700; text-align:center; line-height:1.5;
+}
+
+/* AMOUNT */
+.amt-wrap { position:relative; }
+.amt-wrap .sym {
+  position:absolute; left:14px; top:50%;
+  transform:translateY(-50%); color:var(--muted);
+  font-family:var(--mono); font-size:16px; font-weight:700;
+}
+.amt-wrap input { padding-left:32px; font-size:18px; font-weight:700; }
+
+.btn-add {
+  width:100%; padding:13px;
+  background:linear-gradient(135deg, var(--jahid), #e05a20);
+  color:#fff; border:none; border-radius:11px; font-family:var(--font);
+  font-size:16px; font-weight:900; cursor:pointer; transition:all .18s;
+  box-shadow:0 4px 14px rgba(212,66,10,.30); margin-top:4px;
+}
+.btn-add:hover { filter:brightness(1.08); transform:translateY(-1px); }
+
+.toast {
+  display:none; margin-top:13px; padding:11px 16px; border-radius:10px;
+  font-size:14px; text-align:center; font-weight:700;
+}
+.toast.ok  { background:var(--manik-bg); color:var(--manik); border:2px solid var(--manik-mid); }
+.toast.err { background:#fff0f0; color:#dc2626; border:2px solid #fca5a5; }
+
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:99px; }
+@media(max-width:480px){
+  .kpi-val { font-size:20px; }
+  .header-left h1 { font-size:22px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>💰 Jahid &amp; Manik Expenses</h1>
+      <p id="lastUpdated">No entries yet — add your first expense!</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Export</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-primary" onclick="openModal()">＋ Add Expense</button>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpis">
+    <div class="kpi jahid">
+      <div class="kpi-icon">💙</div>
+      <div class="kpi-label">Jahid Total</div>
+      <div class="kpi-val" id="kpiJahid">€0.00</div>
+      <div class="kpi-sub">this year</div>
+    </div>
+    <div class="kpi manik">
+      <div class="kpi-icon">💚</div>
+      <div class="kpi-label">Manik Total</div>
+      <div class="kpi-val" id="kpiManik">€0.00</div>
+      <div class="kpi-sub">this year</div>
+    </div>
+    <div class="kpi split">
+      <div class="kpi-icon">💜</div>
+      <div class="kpi-label">Combined</div>
+      <div class="kpi-val" id="kpiBoth">€0.00</div>
+      <div class="kpi-sub">total together</div>
+    </div>
+    <div class="kpi entries">
+      <div class="kpi-icon">📝</div>
+      <div class="kpi-label">Entries</div>
+      <div class="kpi-val" id="kpiCount">0</div>
+      <div class="kpi-sub">logged this year</div>
+    </div>
+  </div>
+
+  <!-- TABS + YEAR -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px;">
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('monthly',this)">📅 Monthly</div>
+      <div class="tab" onclick="showTab('entries',this)">📋 All Entries</div>
+      <div class="tab" onclick="showTab('categories',this)">🏷 Categories</div>
+    </div>
+    <div class="year-sel">
+      <button onclick="changeYear(-1)">‹</button>
+      <span id="yearLabel">2025</span>
+      <button onclick="changeYear(1)">›</button>
+    </div>
+  </div>
+
+  <!-- FILTER BAR (entries only) -->
+  <div id="filterBar" style="display:none;" class="section">
+    <div class="filter-bar">
+      <select id="filterPerson" onchange="renderAll()">
+        <option value="">👥 All People</option>
+        <option>Jahid</option><option>Manik</option>
+      </select>
+      <select id="filterMonth" onchange="renderAll()">
+        <option value="">📆 All Months</option>
+        <option>January</option><option>February</option><option>March</option>
+        <option>April</option><option>May</option><option>June</option>
+        <option>July</option><option>August</option><option>September</option>
+        <option>October</option><option>November</option><option>December</option>
+      </select>
+      <select id="filterCat" onchange="renderAll()"><option value="">🏷 All Categories</option></select>
+      <select id="filterType" onchange="renderAll()">
+        <option value="">💳 All Types</option>
+        <option value="single">Single</option>
+        <option value="split">Split</option>
+      </select>
+      <input type="text" id="filterSearch" placeholder="🔍 Search…" oninput="renderAll()" style="width:150px;">
+    </div>
+  </div>
+
+  <!-- MONTHLY -->
+  <div id="viewMonthly">
+    <div class="section">
+      <div class="section-head">
+        <h3>📅 Monthly Breakdown</h3>
+        <span style="font-size:13px;color:var(--muted);font-weight:700;">All amounts in €</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left">Month</th>
+              <th>💙 Jahid</th><th>💚 Manik</th><th>💜 Total</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRIES -->
+  <div id="viewEntries" style="display:none">
+    <div class="section">
+      <div class="section-head">
+        <h3>📋 All Entries</h3>
+        <span id="entryCount" style="font-size:13px;color:var(--muted);font-weight:700;"></span>
+      </div>
+      <div id="entriesList"></div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div id="viewCategories" style="display:none">
+    <div class="section">
+      <div class="section-head"><h3>🏷 Spending by Category</h3></div>
+      <div id="catList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>＋ Add New Expense</h3>
+      <span class="modal-close" onclick="closeModal()">×</span>
+    </div>
+
+    <!-- PAYMENT TYPE -->
+    <div class="field">
+      <label>💳 Payment Type</label>
+      <div class="payment-toggle">
+        <div class="pay-btn" id="pay-single" onclick="pickPayType('single')">
+          👤 Single Person<br><small style="font-size:11px;opacity:.7;">only one pays</small>
+        </div>
+        <div class="pay-btn" id="pay-split" onclick="pickPayType('split')">
+          🤝 Split 50/50<br><small style="font-size:11px;opacity:.7;">shared expense</small>
+        </div>
+      </div>
+      <div id="splitInfo">✂️ Loading preview…</div>
+    </div>
+
+    <!-- WHO PAYS (single only) -->
+    <div class="field" id="personRow">
+      <label>👤 Who is paying?</label>
+      <div class="person-toggle">
+        <div class="ptoggle jahid" id="btn-Jahid" onclick="pickPerson('Jahid')">💙 Jahid</div>
+        <div class="ptoggle manik" id="btn-Manik" onclick="pickPerson('Manik')">💚 Manik</div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>📅 Date</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="field">
+        <label>🏷 Category</label>
+        <select id="fCat"></select>
+      </div>
+      <div class="field full">
+        <label>📝 Description</label>
+        <input type="text" id="fDesc" placeholder="e.g. Lunch, Bus ticket, Rent…">
+      </div>
+      <div class="field full">
+        <label>💶 Amount (€)</label>
+        <div class="amt-wrap">
+          <span class="sym">€</span>
+          <input type="number" id="fAmt" placeholder="0.00" step="0.01" min="0.01" oninput="updateSplitPreview()">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-add" onclick="addExpense()">💾 Save Expense</button>
+    <div class="toast" id="formToast"></div>
+  </div>
+</div>
+
+<script>
+var CATEGORIES = ["Food & Dining","Transport","Rent & Utilities","Groceries",
+  "Education","Entertainment","Healthcare","Clothing","Electronics","Other"];
+var MONTHS = ["January","February","March","April","May","June",
+              "July","August","September","October","November","December"];
+
+var expenses=[], currentYear=new Date().getFullYear();
+var selectedPerson="", selectedPayType="", currentTab="monthly";
+
+function loadData(){
+  try{ expenses=JSON.parse(localStorage.getItem("exp_jm2")||"[]"); }
+  catch(e){ expenses=[]; }
+}
+function saveData(){ localStorage.setItem("exp_jm2",JSON.stringify(expenses)); }
+
+document.addEventListener("DOMContentLoaded",function(){
+  loadData();
+  document.getElementById("yearLabel").textContent=currentYear;
+  var t=new Date();
+  document.getElementById("fDate").value=
+    t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
+  CATEGORIES.forEach(function(c){
+    document.getElementById("fCat").innerHTML    +='<option>'+c+'</option>';
+    document.getElementById("filterCat").innerHTML+='<option>'+c+'</option>';
+  });
+  renderAll();
+});
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function changeYear(d){ currentYear+=d; document.getElementById("yearLabel").textContent=currentYear; renderAll(); }
+
+function showTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  el.classList.add("active");
+  document.getElementById("viewMonthly").style.display    =tab==="monthly"   ?"":"none";
+  document.getElementById("viewEntries").style.display    =tab==="entries"   ?"":"none";
+  document.getElementById("viewCategories").style.display =tab==="categories"?"":"none";
+  document.getElementById("filterBar").style.display      =tab==="entries"   ?"":"none";
+  renderAll();
+}
+
+function renderAll(){
+  var yd=expenses.filter(function(e){return e.year===currentYear;});
+  var j=0,m=0;
+  yd.forEach(function(e){
+    if(e.person==="Jahid") j+=e.amount;
+    if(e.person==="Manik") m+=e.amount;
+  });
+  document.getElementById("kpiJahid").textContent=fmt(j);
+  document.getElementById("kpiManik").textContent=fmt(m);
+  document.getElementById("kpiBoth").textContent =fmt(j+m);
+  document.getElementById("kpiCount").textContent=yd.length;
+  if(expenses.length>0){
+    var last=expenses[expenses.length-1];
+    document.getElementById("lastUpdated").textContent=
+      "Last: "+last.date+" · "+last.person+(last.payType==="split"?" (split)":"");
+  }
+  if(currentTab==="monthly")    renderMonthly(yd);
+  if(currentTab==="entries")    renderEntries(yd);
+  if(currentTab==="categories") renderCategories(yd);
+}
+
+function renderMonthly(yd){
+  var tbody=document.getElementById("monthlyBody");
+  tbody.innerHTML="";
+  var tj=0,tm=0;
+  MONTHS.forEach(function(month){
+    var j=0,m=0;
+    yd.forEach(function(e){
+      if(e.month===month){
+        if(e.person==="Jahid") j+=e.amount;
+        if(e.person==="Manik") m+=e.amount;
+      }
+    });
+    tj+=j; tm+=m;
+    var tr=document.createElement("tr");
+    if(!j&&!m) tr.style.opacity=".45";
+    tr.innerHTML=
+      '<td>'+month+'</td>'+
+      '<td class="amt-jahid">'+(j>0?fmt(j):'<span class="dash-val">—</span>')+'</td>'+
+      '<td class="amt-manik">'+(m>0?fmt(m):'<span class="dash-val">—</span>')+'</td>'+
+      '<td class="amt-both">'+(j+m>0?fmt(j+m):'<span class="dash-val">—</span>')+'</td>';
+    tbody.appendChild(tr);
+  });
+  var tr=document.createElement("tr");
+  tr.className="total-row";
+  tr.innerHTML='<td>🏁 TOTAL '+currentYear+'</td>'+
+    '<td class="amt-jahid">'+fmt(tj)+'</td>'+
+    '<td class="amt-manik">'+fmt(tm)+'</td>'+
+    '<td class="amt-both">'+fmt(tj+tm)+'</td>';
+  tbody.appendChild(tr);
+}
+
+function renderEntries(yd){
+  var list=document.getElementById("entriesList");
+  var fp=document.getElementById("filterPerson").value;
+  var fm=document.getElementById("filterMonth").value;
+  var fc=document.getElementById("filterCat").value;
+  var ft=document.getElementById("filterType").value;
+  var fs=document.getElementById("filterSearch").value.toLowerCase();
+  var filtered=yd.filter(function(e){
+    if(fp&&e.person!==fp) return false;
+    if(fm&&e.month!==fm)  return false;
+    if(fc&&e.category!==fc) return false;
+    if(ft&&e.payType!==ft) return false;
+    if(fs&&!((e.description||"").toLowerCase().includes(fs)||
+             e.category.toLowerCase().includes(fs))) return false;
+    return true;
+  }).slice().reverse();
+  document.getElementById("entryCount").textContent=filtered.length+" entries";
+  if(!filtered.length){
+    list.innerHTML='<div class="empty"><div class="empty-icon">🔍</div>No entries found</div>';
+    return;
+  }
+  list.innerHTML="";
+  filtered.forEach(function(e){
+    var isSplit=e.payType==="split";
+    var cls=isSplit?"split":e.person.toLowerCase();
+    var icon=isSplit?"✂️":(e.person==="Jahid"?"J":"M");
+    var color=isSplit?"var(--split)":(e.person==="Jahid"?"var(--jahid)":"var(--manik)");
+    var tagLbl=isSplit?"split":e.person;
+    var div=document.createElement("div");
+    div.className="entry";
+    div.innerHTML=
+      '<div class="entry-avatar '+cls+'">'+icon+'</div>'+
+      '<div class="entry-info">'+
+        '<div class="entry-name">'+(e.description||e.category)+
+          '<span class="entry-tag '+cls+'">'+tagLbl+'</span></div>'+
+        '<div class="entry-meta">'+e.category+' · '+e.date+'</div>'+
+      '</div>'+
+      '<div class="entry-right">'+
+        '<div class="entry-amt" style="color:'+color+'">'+fmt(e.amount)+'</div>'+
+        '<span class="entry-del" onclick="deleteEntry(\''+e.id+'\')">🗑 delete</span>'+
+      '</div>';
+    list.appendChild(div);
+  });
+}
+
+function renderCategories(yd){
+  var list=document.getElementById("catList");
+  list.innerHTML="";
+  var max=0;
+  var cats=CATEGORIES.map(function(c){
+    var j=0,m=0;
+    yd.forEach(function(e){
+      if(e.category===c){
+        if(e.person==="Jahid") j+=e.amount;
+        if(e.person==="Manik") m+=e.amount;
+      }
+    });
+    var t=j+m; if(t>max) max=t;
+    return {cat:c,j:j,m:m,t:t};
+  }).sort(function(a,b){return b.t-a.t;});
+  if(max===0){
+    list.innerHTML='<div class="empty"><div class="empty-icon">📊</div>No data yet</div>';
+    return;
+  }
+  cats.forEach(function(c){
+    var pct=max>0?(c.t/max*100).toFixed(1):0;
+    var div=document.createElement("div");
+    div.className="cat-item";
+    div.innerHTML=
+      '<div class="cat-row">'+
+        '<span class="cat-name">'+c.cat+'</span>'+
+        '<span class="cat-amt">'+fmt(c.t)+'</span>'+
+      '</div>'+
+      '<div class="cat-sub">'+
+        '<span style="color:var(--jahid)">💙 Jahid: '+fmt(c.j)+'</span>'+
+        '<span style="color:var(--muted)">·</span>'+
+        '<span style="color:var(--manik)">💚 Manik: '+fmt(c.m)+'</span>'+
+      '</div>'+
+      '<div class="bar-bg"><div class="bar-fill" style="width:'+pct+'%"></div></div>';
+    list.appendChild(div);
+  });
+}
+
+/* MODAL */
+function openModal(){
+  document.getElementById("modalOverlay").classList.add("open");
+  setTimeout(function(){document.getElementById("fAmt").focus();},100);
+}
+function closeModal(){
+  document.getElementById("modalOverlay").classList.remove("open");
+  document.getElementById("formToast").style.display="none";
+}
+function closeOnBg(e){ if(e.target.id==="modalOverlay") closeModal(); }
+
+/* PAYMENT TYPE */
+function pickPayType(type){
+  selectedPayType=type;
+  document.getElementById("pay-single").className="pay-btn"+(type==="single"?" sel-single":"");
+  document.getElementById("pay-split").className ="pay-btn"+(type==="split" ?" sel-split" :"");
+  var pr=document.getElementById("personRow");
+  var si=document.getElementById("splitInfo");
+  if(type==="split"){
+    pr.style.opacity=".35"; pr.style.pointerEvents="none";
+    si.style.display="block"; updateSplitPreview();
+    selectedPerson="";
+    ["Jahid","Manik"].forEach(function(n){document.getElementById("btn-"+n).classList.remove("sel");});
+  } else {
+    pr.style.opacity="1"; pr.style.pointerEvents="auto";
+    si.style.display="none";
+  }
+}
+
+function updateSplitPreview(){
+  if(selectedPayType!=="split") return;
+  var amt=parseFloat(document.getElementById("fAmt").value)||0;
+  var half=(amt/2).toFixed(2);
+  document.getElementById("splitInfo").innerHTML=
+    '✂️ Will be split equally &mdash; <strong style="color:var(--jahid)">💙 Jahid: €'+half+'</strong> &amp; <strong style="color:var(--manik)">💚 Manik: €'+half+'</strong>';
+}
+
+function pickPerson(name){
+  if(selectedPayType==="split") return;
+  selectedPerson=name;
+  ["Jahid","Manik"].forEach(function(n){
+    document.getElementById("btn-"+n).classList.toggle("sel",n===name);
+  });
+}
+
+/* ADD EXPENSE */
+function addExpense(){
+  var date=document.getElementById("fDate").value;
+  var cat =document.getElementById("fCat").value;
+  var desc=document.getElementById("fDesc").value.trim();
+  var amt =parseFloat(document.getElementById("fAmt").value);
+  if(!selectedPayType)                         return toast("Please select Single or Split 50/50","err");
+  if(selectedPayType==="single"&&!selectedPerson) return toast("Please select Jahid or Manik","err");
+  if(!date)  return toast("Please enter a date","err");
+  if(!cat)   return toast("Please select a category","err");
+  if(!amt||amt<=0) return toast("Please enter a valid amount","err");
+  var d=new Date(date+"T12:00:00");
+  var month=MONTHS[d.getMonth()];
+  var year=d.getFullYear();
+  var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);};
+  if(selectedPayType==="split"){
+    var half=Math.round(amt/2*100)/100;
+    ["Jahid","Manik"].forEach(function(person){
+      expenses.push({id:uid(),person:person,payType:"split",
+        date:date,month:month,year:year,
+        category:cat,description:desc,amount:half,originalTotal:amt});
+    });
+    toast("✅ Split saved — 💙 €"+half.toFixed(2)+" Jahid  &  💚 €"+half.toFixed(2)+" Manik","ok");
+  } else {
+    expenses.push({id:uid(),person:selectedPerson,payType:"single",
+      date:date,month:month,year:year,category:cat,description:desc,amount:amt});
+    toast("✅ Saved: "+selectedPerson+" · "+cat+" · "+fmt(amt),"ok");
+  }
+  saveData(); renderAll();
+  document.getElementById("fAmt").value="";
+  document.getElementById("fDesc").value="";
+}
+
+function deleteEntry(id){
+  if(!confirm("Delete this entry?")) return;
+  expenses=expenses.filter(function(e){return e.id!==id;});
+  saveData(); renderAll();
+}
+
+function exportData(){
+  var blob=new Blob([JSON.stringify(expenses,null,2)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="expenses_jm_"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData(ev){
+  var file=ev.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(e){
+    try{
+      var imp=JSON.parse(e.target.result);
+      if(!Array.isArray(imp)) throw new Error("Invalid format");
+      var ids=new Set(expenses.map(function(x){return x.id;}));
+      var added=0;
+      imp.forEach(function(x){if(!ids.has(x.id)){expenses.push(x);added++;}});
+      saveData(); renderAll();
+      alert("Imported "+added+" new entries.");
+    }catch(err){alert("Import failed: "+err.message);}
+  };
+  r.readAsText(file); ev.target.value="";
+}
+
+function fmt(n){ return "€"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function toast(msg,type){
+  var el=document.getElementById("formToast");
+  el.innerHTML=msg; el.className="toast "+type; el.style.display="block";
+  if(type==="ok") setTimeout(function(){el.style.display="none";},3500);
+}
+
+document.addEventListener("keydown",function(e){
+  var tag=document.activeElement.tagName;
+  if(e.key==="n"&&!e.ctrlKey&&!e.metaKey&&tag!=="INPUT"&&tag!=="TEXTAREA") openModal();
+  if(e.key==="Escape") closeModal();
+});
+</script>
+</body>
+</html>
